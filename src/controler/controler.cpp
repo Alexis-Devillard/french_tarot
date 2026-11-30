@@ -283,6 +283,11 @@ size_t Controler::getPlayerNumber() const
     return this->players.size();
 }
 
+size_t Controler::getDogSize() const
+{
+    return this->board.getDogSize();
+}
+
 /**
  * @brief Returns a text representation of the controller.
  */

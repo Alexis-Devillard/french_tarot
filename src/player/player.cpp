@@ -89,6 +89,16 @@ std::size_t Player::getNumberOfTrumps() const
     return nb;
 }
 
+Card* Player::getCard(size_t index)
+{
+    if (index >= this->getHandSize())
+    {
+        throw std::invalid_argument("Index can't be bigger than the hand size");
+    }
+
+    return this->hand[index];
+}
+
 Bids Player::getBid() const
 {
     return this->bid;

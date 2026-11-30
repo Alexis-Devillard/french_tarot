@@ -39,6 +39,7 @@ public:
 
     std::size_t getHandSize() const;
     std::size_t getNumberOfTrumps() const;
+    Card* getCard(size_t index);
 
     Bids getBid() const;
     void setBid(Bids bid);

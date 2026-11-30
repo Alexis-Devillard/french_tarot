@@ -5,27 +5,32 @@
 
 
 int main() {
-    
+    // TODO ajouter un clear de la console apres chaque action pour une meilleur utilisation
+    // TODO ajouter des logs avec deux niveaux: info et debbug
     Controler controler = Controler(3);
 
     controler.initNewGame();
 
-    bool takkerSelected = false;
+    bool takerSelected = false;
     do 
     {
         controler.distributeCards();
         doPlayerBids(controler, std::cout, std::cin);
-        takkerSelected = controler.compareBids();
-        std::cout << "No taker for this round !\n";
-    } while (!takkerSelected);
-
-    std::cout << controler;
+        takerSelected = controler.compareBids();
+        if (!takerSelected)
+        {
+            std::cout << "No one take this round, starting a new round !" << "\n";
+        }
+    } while (!takerSelected);
 
     bool shouldDiscard = controler.distributeDog(controler.getTaker().getBid());
     if (shouldDiscard)
     {
         // Discards cards for the takker if needed
+        takerDiscardChoice(controler, std::cout, std::cin);
     }
+
+    std::cout << controler;
 
     // Begin round
 

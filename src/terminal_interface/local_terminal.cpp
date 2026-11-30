@@ -1,5 +1,32 @@
 #include "local_terminal.h"
 
+namespace
+{
+    /**
+     * @brief Verify if the input can be converted to a number.
+     * 
+     * return true if no error and false otherwise. The result is given is the result parameter.
+     */
+    bool verifyInput(int& result, std::string input)
+    {
+        std::size_t charsRead = 0;
+        try
+        {
+            result = std::stoi(input, &charsRead);
+            return true;
+        }
+        catch (const std::invalid_argument&)
+        {
+            return false;
+        }
+        catch (const std::out_of_range&)
+        {
+            return false;
+        }
+    }
+}
+
+
 void doPlayerBids(Controler& controler, std::ostream& out, std::istream& in)
 {
     out << "====== Bids Phase ======" << "\n";
@@ -23,20 +50,10 @@ void doPlayerBids(Controler& controler, std::ostream& out, std::istream& in)
             in >> input;
 
             int choice;
-            std::size_t charsRead = 0;
 
-            try
+            if (!verifyInput(choice, input))
             {
-                choice = std::stoi(input, &charsRead);
-            }
-            catch (const std::invalid_argument&)
-            {
-                out << "Invalide choice. Enter a number between 0 and 4.\n";
-                continue;
-            }
-            catch (const std::out_of_range&)
-            {
-                out << "Invalide choice. Enter a number between 0 and 4.\n";
+                out << "Invalid choice. Enter a number between 0 and 4.\n";
                 continue;
             }
 
@@ -48,11 +65,61 @@ void doPlayerBids(Controler& controler, std::ostream& out, std::istream& in)
                 case 3: selectedBid = Bids::Guard_without_dog; break;
                 case 4: selectedBid = Bids::Guard_against_dog; break;
                 default:
-                    out << "Invalide choice. Enter a number between 0 and 4.\n";
+                    out << "Invalid choice. Enter a number between 0 and 4.\n";
                     continue;
             }
             break;
         }
         player.setBid(selectedBid);
     }
+}
+
+void takerDiscardChoice(Controler& controler, std::ostream& out, std::istream& in)
+{
+    Player& taker = controler.getTaker();
+
+    out << "====== Discard Phase ======\n";
+    out << "Player " << taker.getName() << " must discard\n";
+    
+    // Verify if we have enought cards to avoid discarding trumps
+    bool canDiscardTrumps = (taker.getHandSize() - taker.getNumberOfTrumps()) < controler.getDogSize();
+    int remainingDiscard = controler.getDogSize();
+
+    while (remainingDiscard > 0)
+    {
+        int choice;
+        for (size_t i = 0; i < taker.getHandSize(); i++)
+        {
+            if (!canDiscardTrumps && taker.getCard(i)->isTrump())
+            {
+                continue;
+            }
+            
+            if (i < 10) {
+                out << "[" << std::to_string(i) << "]   ";
+            } 
+            else {
+                out << "[" << std::to_string(i) << "]  ";
+            }
+            out << *taker.getCard(i) << "\n";
+        }
+
+        out << "Select the number of a card to discard (still ";
+        out << std::to_string(remainingDiscard) << " card(s) to discard): ";
+        std::string input;
+        in >> input;
+
+        while (
+            !verifyInput(choice, input) || 
+            (choice < 0 || choice >= taker.getHandSize()) ||
+            (!canDiscardTrumps && taker.getCard(choice)->isTrump())            
+        )
+        {
+            out << "Invalid choice. Enter a number in the list above: ";
+            in >> input;
+        }
+
+        taker.discardCard(choice);
+        remainingDiscard -= 1;
+    }    
 }

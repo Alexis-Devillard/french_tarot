@@ -45,6 +45,7 @@ public:
     const Player& getPlayer(std::size_t index) const;
 
     size_t getPlayerNumber() const;
+    size_t getDogSize() const;
 
     // ==== UI ====
     string display() const;

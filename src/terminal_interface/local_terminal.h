@@ -3,4 +3,4 @@
 #include "../controler/controler.h"
 
 void doPlayerBids(Controler& controler, std::ostream& out, std::istream& in);
-void takkerDiscardChoice(Controler& controler, std::ostream& os);
+void takerDiscardChoice(Controler& controler, std::ostream& out, std::istream& in);
