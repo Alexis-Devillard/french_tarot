@@ -1,21 +1,31 @@
 #include "controler/controler.h"
+#include "terminal_interface/local_terminal.h"
 
 #include <iostream>
 
 
 int main() {
     
-    Controler controler = Controler(5);
+    Controler controler = Controler(3);
 
     controler.initNewGame();
 
-    controler.distributeCards();
-    // Player do theirs bids
-    controler.compareBids();
-    // repeat until a taker is elected
+    bool takkerSelected = false;
+    do 
+    {
+        controler.distributeCards();
+        doPlayerBids(controler, std::cout, std::cin);
+        takkerSelected = controler.compareBids();
+        std::cout << "No taker for this round !\n";
+    } while (!takkerSelected);
 
-    controler.distributeDog(controler.getTaker().getBid());
-    // Discards cards for the takker if needed
+    std::cout << controler;
+
+    bool shouldDiscard = controler.distributeDog(controler.getTaker().getBid());
+    if (shouldDiscard)
+    {
+        // Discards cards for the takker if needed
+    }
 
     // Begin round
 

@@ -44,6 +44,8 @@ public:
     Player& getPlayer(std::size_t index);
     const Player& getPlayer(std::size_t index) const;
 
+    size_t getPlayerNumber() const;
+
     // ==== UI ====
     string display() const;
 };

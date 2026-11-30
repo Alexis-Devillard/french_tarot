@@ -24,6 +24,8 @@
 
                 "${workspaceFolder}\\src\\enum_class\\bids.cpp",
 
+                "${workspaceFolder}\\src\\terminal_interface\\local_terminal.cpp",
+
                 "-o",
                 "${workspaceFolder}\\src\\tarot.exe",
             ],

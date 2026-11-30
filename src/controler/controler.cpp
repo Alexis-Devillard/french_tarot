@@ -138,11 +138,14 @@ void Controler::distributeCards()
 bool Controler::compareBids()
 {
     Bids max = Bids::None;
-    for(Player& player: this->players) 
+    size_t newTakerIndex = 0;
+    for(size_t i = 0; i < this->players.size(); i++) 
     {
+        Player& player = this->players[i];
         if(player.getBid() > max)
         {
             max = player.getBid();
+            newTakerIndex = i;
         }
     }
 
@@ -153,6 +156,7 @@ bool Controler::compareBids()
         return false;
     }
 
+    this->takerIndex = newTakerIndex;
     return true;
 }
 
@@ -185,31 +189,33 @@ bool Controler::distributeDog(Bids bid)
         this->board.setisDogAlreadyTaken(true);
         return true;
     }
-
     /**
      * Case of guard without dog
      * - nobody know the cards in the dog
      * - the taker add the dog to his won cards
      */
-    if (bid == Bids::Guard_without_dog)
+    else if (bid == Bids::Guard_without_dog)
     {
         this->board.setDogVisibility(false);
         this->board.setisDogForTaker(true);
         this->board.setisDogAlreadyTaken(false);
         return false;
     }
-
     /**
      * Case of Guatd against dog
      * - nobody know the cards in the dog
      * - the team against the taker add the dog to their won cards
      */
-    if (bid == Bids::Guard_against_dog)
+    else if (bid == Bids::Guard_against_dog)
     {
         this->board.setDogVisibility(false);
         this->board.setisDogForTaker(false);
         this->board.setisDogAlreadyTaken(false);
         return false;
+    }
+    else
+    {
+        throw std::invalid_argument("Unknow bid");
     }
 }
 
@@ -270,6 +276,11 @@ const Player& Controler::getPlayer(std::size_t index) const
     }
 
     return this->players[index];
+}
+
+size_t Controler::getPlayerNumber() const
+{
+    return this->players.size();
 }
 
 /**
