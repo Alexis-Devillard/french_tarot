@@ -15,7 +15,7 @@ int main() {
     // repeat until a taker is elected
 
     controler.distributeDog(controler.getTaker().getBid());
-    // TODO: Discards cards for the takker if needed
+    // Discards cards for the takker if needed
 
     // Begin round
 
