@@ -30,16 +30,28 @@ void Player::addCardToHand(Card *card)
     this->hand.push_back(card);
 }
 
+/**
+ * @brief Adds a card to the player's won cards.
+ */
 void Player::addCardToWonCards(Card *card)
 {
     this->wonCards.push_back(card);
 }
 
+/**
+ * @brief Removes all cards from the player's hand.
+ */
 void Player::emptyHand()
 {
     this->hand.clear();
 }
 
+/**
+ * @brief Discards a card from the player's hand.
+ *
+ * Moves the selected card to the player's won cards.
+ * @throws std::invalid_argument if the index is outside the hand.
+ */
 void Player::discardCard(size_t index)
 {
     if (index >= this->getHandSize())
@@ -109,6 +121,11 @@ void Player::setBid(Bids bid)
     this->bid = bid;
 }
 
+/**
+ * @brief Checks whether the player's hand contains the 1 of trumps.
+ *
+ * @return true if the hand contains the 1 of trumps, false otherwise.
+ */
 bool Player::hasOneOfTrump() const
 {
     for (Card* card: this->hand)

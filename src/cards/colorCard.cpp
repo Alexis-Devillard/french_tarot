@@ -13,6 +13,11 @@ string ColorCard::getSymbol() const
     return this->symbol;
 }
 
+/**
+ * @brief Returns the card kind.
+ *
+ * @return Card::Kind::Color.
+ */
 Card::Kind ColorCard::kind() const
 {
     return Kind::Color;

@@ -7,6 +7,11 @@ TrumpCard::TrumpCard(string value) : Card(value)
 {
 }
 
+/**
+ * @brief Returns the card kind.
+ *
+ * @return Card::Kind::Trump.
+ */
 Card::Kind TrumpCard::kind() const
 {
     return Kind::Trump;

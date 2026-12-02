@@ -5,9 +5,9 @@
 namespace
 {
     /**
-     * @brief Verify if the input can be converted to a number.
-     * 
-     * return true if no error and false otherwise. The result is given is the result parameter.
+     * @brief Converts a terminal input string to an integer.
+     *
+     * @return true if the conversion succeeds, false otherwise.
      */
     bool verifyInput(int& result, std::string input)
     {
@@ -27,6 +27,9 @@ namespace
         }
     }
 
+    /**
+     * @brief Clears the terminal screen.
+     */
     void clearTerminalScreen()
     {
         #ifdef _WIN32
@@ -37,7 +40,9 @@ namespace
     }
 }
 
-
+/**
+ * @brief Prompts players for bids during the bidding phase.
+ */
 void doPlayerBids(Controler& controler, std::ostream& out, std::istream& in)
 {
     const size_t dealerIndex = controler.getDealerIndex();
@@ -86,6 +91,9 @@ void doPlayerBids(Controler& controler, std::ostream& out, std::istream& in)
     }
 }
 
+/**
+ * @brief Lets the taker discard cards from the hand.
+ */
 void takerDiscardChoice(Controler& controler, std::ostream& out, std::istream& in)
 {
     Player& taker = controler.getTaker();

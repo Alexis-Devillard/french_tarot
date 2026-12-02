@@ -35,11 +35,20 @@ void Board::setisDogForTaker(bool isForTaker)
     this->isDogForTaker = isDogForTaker;
 }
 
+/**
+ * @brief Removes all cards from the dog.
+ */
 void Board::emptyDog()
 {
     this->dog.clear();
 }
 
+/**
+ * @brief Removes and returns the top card from the dog.
+ *
+ * @return A pointer to the removed card.
+ * @throws std::logic_error if the dog is empty.
+ */
 Card* Board::popDogCard()
 {
     if (this->getDogSize() == 0)

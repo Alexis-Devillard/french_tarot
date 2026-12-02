@@ -3,6 +3,11 @@
 
 #include "./bids.h"
 
+/**
+ * @brief Converts a bid to its text name.
+ *
+ * @return The bid name, or "Unknown" for an unsupported value.
+ */
 std::string to_string(Bids bid) {
     switch (bid) {
         case Bids::None:              return "None";
@@ -14,6 +19,11 @@ std::string to_string(Bids bid) {
     return "Unknown";
 }
 
+/**
+ * @brief Writes a bid name to a stream.
+ *
+ * @return The updated output stream.
+ */
 std::ostream& operator<<(std::ostream& os, Bids bid) {
     return os << to_string(bid);
 }
