@@ -1,5 +1,7 @@
 #include "local_terminal.h"
 
+#include <cstdlib>
+
 namespace
 {
     /**
@@ -24,20 +26,28 @@ namespace
             return false;
         }
     }
+
+    void clearTerminalScreen()
+    {
+        #ifdef _WIN32
+            system("cls");
+        #else
+            system("clear");
+        #endif
+    }
 }
 
 
 void doPlayerBids(Controler& controler, std::ostream& out, std::istream& in)
 {
-    out << "====== Bids Phase ======" << "\n";
-
     const size_t dealerIndex = controler.getDealerIndex();
     const size_t playerNumber = controler.getPlayerNumber();
 
-    out << "Dealer is player " << controler.getDealer().getName() << "\n";
-
     for (size_t i = 0; i < playerNumber; i++)
     {
+        // Info display
+        out << "====== Bids Phase ======" << "\n";
+
         Player& player = controler.getPlayer((dealerIndex + 1 + i) % playerNumber);
         std::string input;
         Bids selectedBid = Bids::None;
@@ -70,16 +80,15 @@ void doPlayerBids(Controler& controler, std::ostream& out, std::istream& in)
             }
             break;
         }
+
         player.setBid(selectedBid);
+        clearTerminalScreen();
     }
 }
 
 void takerDiscardChoice(Controler& controler, std::ostream& out, std::istream& in)
 {
     Player& taker = controler.getTaker();
-
-    out << "====== Discard Phase ======\n";
-    out << "Player " << taker.getName() << " must discard\n";
     
     // Verify if we have enought cards to avoid discarding trumps
     bool canDiscardTrumps = (taker.getHandSize() - taker.getNumberOfTrumps()) < controler.getDogSize();
@@ -87,6 +96,9 @@ void takerDiscardChoice(Controler& controler, std::ostream& out, std::istream& i
 
     while (remainingDiscard > 0)
     {
+        out << "====== Discard Phase ======\n";
+        out << "Player " << taker.getName() << " must discard\n";
+
         int choice;
         for (size_t i = 0; i < taker.getHandSize(); i++)
         {
@@ -121,5 +133,6 @@ void takerDiscardChoice(Controler& controler, std::ostream& out, std::istream& i
 
         taker.discardCard(choice);
         remainingDiscard -= 1;
+        clearTerminalScreen();
     }    
 }

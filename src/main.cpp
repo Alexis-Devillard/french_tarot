@@ -5,7 +5,6 @@
 
 
 int main() {
-    // TODO ajouter un clear de la console apres chaque action pour une meilleur utilisation
     // TODO ajouter des logs avec deux niveaux: info et debbug
     Controler controler = Controler(3);
 
