@@ -1,13 +1,17 @@
 #include "controler/controler.h"
 #include "terminal_interface/local_terminal.h"
+#include "logger/logger.h"
 
 #include <iostream>
+#include <spdlog/spdlog.h>
 
 
 int main() {
     // TODO ajouter des logs avec deux niveaux: info et debbug
-    Controler controler = Controler(3);
 
+    initLogger(true, "../logs/tarot.log");
+
+    Controler controler = Controler(3);
     controler.initNewGame();
 
     bool takerSelected = false;

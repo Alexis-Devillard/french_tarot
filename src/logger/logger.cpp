@@ -1,0 +1,18 @@
+#include "logger.h"
+
+#include <spdlog/spdlog.h>
+#include <spdlog/sinks/basic_file_sink.h>
+#include <spdlog/sinks/stdout_color_sinks.h>
+
+void initLogger(bool toFile, const std::string &path)
+{
+    std::shared_ptr<spdlog::logger> logger;
+
+    if (toFile) {
+        logger = spdlog::basic_logger_mt("tarot_app", path);
+    } else {
+        logger = spdlog::stdout_color_mt("tarot_app");
+    }
+
+    spdlog::set_default_logger(logger);
+}

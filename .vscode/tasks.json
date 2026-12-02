@@ -8,6 +8,8 @@
                 "-fdiagnostics-color=always",
                 "-g",
 
+                "-I${workspaceFolder}/include",
+
                 "${workspaceFolder}\\src\\main.cpp",
 
                 "${workspaceFolder}\\src\\cards\\card.cpp",
@@ -25,6 +27,7 @@
                 "${workspaceFolder}\\src\\enum_class\\bids.cpp",
 
                 "${workspaceFolder}\\src\\terminal_interface\\local_terminal.cpp",
+                "${workspaceFolder}\\src\\logger\\logger.cpp",
 
                 "-o",
                 "${workspaceFolder}\\src\\tarot.exe",
