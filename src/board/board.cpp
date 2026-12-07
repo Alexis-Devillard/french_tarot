@@ -1,5 +1,7 @@
 #include "board.h"
 
+#include <spdlog/spdlog.h>
+
 /**
  * @brief Constructs an empty board.
  */
@@ -40,6 +42,7 @@ void Board::setisDogForTaker(bool isForTaker)
  */
 void Board::emptyDog()
 {
+    spdlog::debug("Clearing {} cards from the dog", this->dog.size());
     this->dog.clear();
 }
 
@@ -53,6 +56,7 @@ Card* Board::popDogCard()
 {
     if (this->getDogSize() == 0)
     {
+        spdlog::error("Cannot pop a card from an empty dog");
         throw std::logic_error("Can't pop an empty dog");
     }
     
@@ -65,6 +69,8 @@ Card* Board::getDogCard(size_t index)
 {
     if (index >= this->getDogSize())
     {
+        spdlog::error("Dog card index {} is out of range for {} cards",
+                      index, this->getDogSize());
         throw std::invalid_argument("Index can't be bigger than dog size.");
     }
     

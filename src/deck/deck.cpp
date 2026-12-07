@@ -7,6 +7,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <algorithm>
+#include <spdlog/spdlog.h>
 
 using std::string;
 
@@ -50,6 +51,8 @@ Deck::Deck()
             std::make_unique<TrumpCard>(std::to_string(i))
         );
     }
+
+    spdlog::info("Created Tarot deck with {} cards", cards.size());
 }
 
 /**
@@ -59,6 +62,7 @@ Deck::Deck()
  */
 void Deck::initDrawPile()
 {
+    spdlog::debug("Initializing draw pile from {} deck cards", cards.size());
     drawPile.clear();
 
     for (const auto& card : cards)
@@ -69,6 +73,7 @@ void Deck::initDrawPile()
     static std::random_device rd;
     static std::mt19937 gen(rd());
     std::shuffle(drawPile.begin(), drawPile.end(), gen);
+    spdlog::info("Initialized and shuffled draw pile with {} cards", drawPile.size());
 }
 
 /**
@@ -81,12 +86,15 @@ Card* Deck::drawCard()
 {
     if (drawPile.empty())
     {
+        spdlog::error("Cannot draw a card from an empty pile");
         throw std::runtime_error("Can't draw from empty pile");
     }
 
     Card* card = drawPile.back();
     drawPile.pop_back();
 
+    spdlog::debug("Drew {}; {} cards remain in the draw pile",
+                  card->display(), drawPile.size());
     return card;
 }
 

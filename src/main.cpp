@@ -7,8 +7,9 @@
 
 
 int main() {
-    // TODO ajouter des logs avec deux niveaux: info et debbug
-
+    // TODO ajouter des logs avec trois niveaux: info, debbug et error
+    
+    // Setup logger to be for a file or for a terminal
     initLogger(true, "../logs/tarot.log");
 
     Controler controler = Controler(3);

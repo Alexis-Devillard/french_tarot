@@ -14,5 +14,6 @@ void initLogger(bool toFile, const std::string &path)
         logger = spdlog::stdout_color_mt("tarot_app");
     }
 
+    logger->set_level(spdlog::level::debug);
     spdlog::set_default_logger(logger);
 }

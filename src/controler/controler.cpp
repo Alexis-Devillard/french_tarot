@@ -1,6 +1,7 @@
 #include "controler.h"
 
 #include <random>
+#include <spdlog/spdlog.h>
 #include <stdexcept>
 
 /**
@@ -8,6 +9,7 @@
  */
 Controler::Controler()
 {
+    spdlog::info("Controller created without players");
 }
 
 /**
@@ -18,9 +20,12 @@ Controler::Controler()
  */
 Controler::Controler(int nbPlayers)
 {
+    spdlog::info("Creating controller for {} players", nbPlayers);
+
     // Player init
     if (nbPlayers < 3 || nbPlayers > 5)
     {
+        spdlog::error("Cannot create controller: invalid player count {}", nbPlayers);
         throw std::invalid_argument("Number of players must be between 3 and 5.");
     }
 
@@ -43,14 +48,18 @@ void Controler::initNewGame()
 {
     if (players.size() < 3 || players.size() > 5)
     {
+        spdlog::error("Cannot initialize game: invalid player count {}", players.size());
         throw std::logic_error("Number of players must be between 3 and 5.");
     }
+
+    spdlog::info("Initializing a new game with {} players", players.size());
 
     // Initial distribution setup
     static std::random_device rd;
     static std::mt19937 gen(rd());
     std::uniform_int_distribution<std::size_t> dist(0, players.size() - 1);
     this->dealerIndex = dist(gen);
+    spdlog::debug("Selected player {} as dealer", this->players[dealerIndex].getName());
 
     // Player setup
     for (Player& player: this->players) {
@@ -59,6 +68,7 @@ void Controler::initNewGame()
 
     // Drawpile setup
     this->deck.initDrawPile();
+    spdlog::debug("Initialized draw pile");
 }
 
 /**
@@ -73,14 +83,19 @@ void Controler::distributeCards()
     const std::size_t playerCount = players.size();
     if (playerCount == 0)
     {
+        spdlog::error("Cannot distribute cards without players");
         throw std::logic_error("Cannot distribute cards without players.");
     }
 
     const std::size_t drawPileSize = deck.getDrawPileSize();
     const std::size_t dogSize = (playerCount == 5) ? 3 : 6;
+    spdlog::info("Distributing {} cards among {} players; dog size is {}",
+                 drawPileSize, playerCount, dogSize);
 
     if (drawPileSize < dogSize)
     {
+        spdlog::error("Cannot distribute cards: draw pile has {} cards, but dog requires {}",
+                      drawPileSize, dogSize);
         throw std::logic_error("Not enough cards in the draw pile.");
     }
 
@@ -88,10 +103,14 @@ void Controler::distributeCards()
 
     if ((drawPileSize - dogSize) % playerCount != 0 || cardsPerPlayer % 3 != 0)
     {
+        spdlog::error("Cannot distribute {} cards evenly among {} players",
+                      drawPileSize - dogSize, playerCount);
         throw std::logic_error("The draw pile cannot be distributed evenly.");
     }
 
     const std::size_t firstPlayer = (this->dealerIndex + 1) % playerCount;
+    spdlog::debug("Each player will receive {} cards, starting with player {}",
+                  cardsPerPlayer, firstPlayer + 1);
 
     // Deal the cards
     for (std::size_t packet = 0; packet < cardsPerPlayer / 3; ++packet)
@@ -122,11 +141,14 @@ void Controler::distributeCards()
         {
             if (player.hasOneOfTrump())
             {
+                spdlog::info("Redealing because a player has only the 1 of trumps");
                 this->initNewRound();
                 this->distributeCards();
             }
         }
     }
+
+    spdlog::info("Card distribution complete");
 }
 
 /**
@@ -137,6 +159,7 @@ void Controler::distributeCards()
  */
 bool Controler::compareBids()
 {
+    spdlog::debug("Comparing bids from {} players", this->players.size());
     Bids max = Bids::None;
     size_t newTakerIndex = 0;
     for(size_t i = 0; i < this->players.size(); i++) 
@@ -152,11 +175,13 @@ bool Controler::compareBids()
     // If no bid, we giveup the round and init a new one
     if (max == Bids::None)
     {
+        spdlog::info("No player bid; starting a new round");
         this->initNewRound();
         return false;
     }
 
     this->takerIndex = newTakerIndex;
+    spdlog::info("Player {} selected as taker", this->players[takerIndex].getName());
     return true;
 }
 
@@ -167,8 +192,11 @@ bool Controler::compareBids()
  */
 bool Controler::distributeDog(Bids bid)
 {
+    spdlog::info("Distributing dog for bid {}", to_string(bid));
+
     if (bid == Bids::None)
     {
+        spdlog::error("Cannot distribute dog for a None bid");
         throw std::invalid_argument("Can't distribute dog if the bid is None");
     }
     
@@ -187,6 +215,7 @@ bool Controler::distributeDog(Bids bid)
             this->getTaker().addCardToHand(this->board.getDogCard(i));   
         }
         this->board.setisDogAlreadyTaken(true);
+        spdlog::debug("Dog added to taker's hand; discarding is required");
         return true;
     }
     /**
@@ -199,6 +228,7 @@ bool Controler::distributeDog(Bids bid)
         this->board.setDogVisibility(false);
         this->board.setisDogForTaker(true);
         this->board.setisDogAlreadyTaken(false);
+        spdlog::debug("Dog assigned to taker's team without being revealed");
         return false;
     }
     /**
@@ -211,10 +241,12 @@ bool Controler::distributeDog(Bids bid)
         this->board.setDogVisibility(false);
         this->board.setisDogForTaker(false);
         this->board.setisDogAlreadyTaken(false);
+        spdlog::debug("Dog assigned to the opposing team without being revealed");
         return false;
     }
     else
     {
+        spdlog::error("Cannot distribute dog for unknown bid {}", to_string(bid));
         throw std::invalid_argument("Unknow bid");
     }
 }
@@ -226,6 +258,8 @@ bool Controler::distributeDog(Bids bid)
  */
 void Controler::initNewRound()
 {
+    spdlog::info("Starting a new round");
+
     // Players
     for (Player& player: this->players) {
         player.emptyHand();
@@ -236,6 +270,7 @@ void Controler::initNewRound()
     this->board.emptyDog();
     // Controler
     this->dealerIndex = (this->dealerIndex + 1) % this->players.size();
+    spdlog::debug("Dealer advanced to player {}", this->players[dealerIndex].getName());
 }
 
 std::size_t Controler::getDealerIndex() const
@@ -262,6 +297,8 @@ Player& Controler::getPlayer(std::size_t index)
 {
     if (index >= this->players.size())
     {
+        spdlog::error("Player index {} is out of range for {} players",
+                      index, this->players.size());
         throw std::invalid_argument("Index must be in the range [0; number of player - 1]");
     }
 
@@ -272,6 +309,8 @@ const Player& Controler::getPlayer(std::size_t index) const
 {
     if (index >= this->players.size())
     {
+        spdlog::error("Player index {} is out of range for {} players",
+                      index, this->players.size());
         throw std::invalid_argument("Index must be in the range [0; number of player - 1]");
     }
 

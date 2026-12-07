@@ -1,5 +1,6 @@
 #include "player.h"
 
+#include <spdlog/spdlog.h>
 #include <stdexcept>
 
 /**
@@ -10,6 +11,7 @@ Player::Player(string name)
     this->name = name;
     this->score = 0;
     this->bid = Bids::None;
+    spdlog::info("Created player '{}'", this->name);
 }
 
 /**
@@ -17,6 +19,7 @@ Player::Player(string name)
  */
 void Player::reset()
 {
+    spdlog::info("Resetting player '{}'", this->name);
     this->score = 0;
     this->hand.clear();
     this->bid = Bids::None;
@@ -28,6 +31,8 @@ void Player::reset()
 void Player::addCardToHand(Card *card)
 {
     this->hand.push_back(card);
+    spdlog::debug("Added a card to player '{}'; hand now contains {} cards",
+                  this->name, this->hand.size());
 }
 
 /**
@@ -36,6 +41,8 @@ void Player::addCardToHand(Card *card)
 void Player::addCardToWonCards(Card *card)
 {
     this->wonCards.push_back(card);
+    spdlog::debug("Added a won card for '{}'; player now has {} won cards",
+                  this->name, this->wonCards.size());
 }
 
 /**
@@ -43,6 +50,7 @@ void Player::addCardToWonCards(Card *card)
  */
 void Player::emptyHand()
 {
+    spdlog::info("Removing {} cards from player '{}'", this->hand.size(), this->name);
     this->hand.clear();
 }
 
@@ -56,11 +64,14 @@ void Player::discardCard(size_t index)
 {
     if (index >= this->getHandSize())
     {
+        spdlog::error("Cannot discard card at index {}: player '{}' has {} cards",
+                      index, this->name, this->hand.size());
         throw std::invalid_argument("Index can't be bigger than the hand size");
     }
 
     this->wonCards.push_back(this->hand[index]);
     this->hand.erase(this->hand.begin() + index);
+    spdlog::info("'{}' discarded a card at index {}", this->name, index);
 }
 
 string Player::getName() const
@@ -105,6 +116,8 @@ Card* Player::getCard(size_t index)
 {
     if (index >= this->getHandSize())
     {
+        spdlog::error("Cannot access card at index {}: player '{}' has {} cards",
+                      index, this->name, this->hand.size());
         throw std::invalid_argument("Index can't be bigger than the hand size");
     }
 
