@@ -7,27 +7,23 @@
             "args": [
                 "-fdiagnostics-color=always",
                 "-g",
-
+                "-DSPDLOG_COMPILED_LIB",
                 "-I${workspaceFolder}/include",
 
                 "${workspaceFolder}\\src\\main.cpp",
-
                 "${workspaceFolder}\\src\\cards\\card.cpp",
                 "${workspaceFolder}\\src\\cards\\colorCard.cpp",
                 "${workspaceFolder}\\src\\cards\\trumpCard.cpp",
-
                 "${workspaceFolder}\\src\\deck\\deck.cpp",
-
                 "${workspaceFolder}\\src\\controler\\controler.cpp",
-
                 "${workspaceFolder}\\src\\player\\player.cpp",
-
                 "${workspaceFolder}\\src\\board\\board.cpp",
-
                 "${workspaceFolder}\\src\\enum_class\\bids.cpp",
-
                 "${workspaceFolder}\\src\\terminal_interface\\local_terminal.cpp",
                 "${workspaceFolder}\\src\\logger\\logger.cpp",
+
+                "-L${workspaceFolder}/lib", 
+                "-lspdlog",
 
                 "-o",
                 "${workspaceFolder}\\src\\tarot.exe",

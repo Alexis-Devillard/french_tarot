@@ -159,7 +159,7 @@ void Controler::distributeCards()
  */
 bool Controler::compareBids()
 {
-    spdlog::debug("Comparing bids from {} players", this->players.size());
+    spdlog::info("Comparing bids from {} players", this->players.size());
     Bids max = Bids::None;
     size_t newTakerIndex = 0;
     for(size_t i = 0; i < this->players.size(); i++) 
@@ -182,6 +182,7 @@ bool Controler::compareBids()
 
     this->takerIndex = newTakerIndex;
     spdlog::info("Player {} selected as taker", this->players[takerIndex].getName());
+    spdlog::info("Comparing bids complete");
     return true;
 }
 
@@ -192,7 +193,7 @@ bool Controler::compareBids()
  */
 bool Controler::distributeDog(Bids bid)
 {
-    spdlog::info("Distributing dog for bid {}", to_string(bid));
+    spdlog::info("Distributing dog for bid '{}'", to_string(bid));
 
     if (bid == Bids::None)
     {

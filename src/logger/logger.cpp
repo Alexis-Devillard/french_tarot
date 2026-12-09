@@ -9,11 +9,12 @@ void initLogger(bool toFile, const std::string &path)
     std::shared_ptr<spdlog::logger> logger;
 
     if (toFile) {
-        logger = spdlog::basic_logger_mt("tarot_app", path);
+        logger = spdlog::basic_logger_mt("tarot_app", path, true);
     } else {
         logger = spdlog::stdout_color_mt("tarot_app");
     }
 
-    logger->set_level(spdlog::level::debug);
+    // info by default, replace by debug if needed
+    logger->set_level(spdlog::level::info);
     spdlog::set_default_logger(logger);
 }

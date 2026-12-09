@@ -71,7 +71,7 @@ void Player::discardCard(size_t index)
 
     this->wonCards.push_back(this->hand[index]);
     this->hand.erase(this->hand.begin() + index);
-    spdlog::info("'{}' discarded a card at index {}", this->name, index);
+    spdlog::debug("'{}' discarded the card {}", this->name, this->wonCards.back()->display());
 }
 
 string Player::getName() const
